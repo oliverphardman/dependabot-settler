@@ -6,22 +6,37 @@ from settler.review import AiReviewer, build_diff, has_major_bump, parse_verdict
 
 class HasMajorBumpTest(unittest.TestCase):
     def test_minor_and_patch_are_not_major(self):
-        self.assertFalse(has_major_bump("bump hono from 4.13.12 to 4.13.28 in /apps/api"))
-        self.assertFalse(has_major_bump("Updates `vite` from 8.3.4 to 8.4.5"))
+        self.assertFalse(has_major_bump("bump hono from 4.13.12 to 4.13.28 in /apps/api", ""))
+        self.assertFalse(has_major_bump("bump the group", "Updates `vite` from 8.3.4 to 8.4.5"))
 
     def test_major_detected_in_title(self):
-        self.assertTrue(has_major_bump("bump vite from 7.9.0 to 8.0.0"))
+        self.assertTrue(has_major_bump("bump vite from 7.9.0 to 8.0.0", ""))
 
     def test_major_detected_in_group_body(self):
-        body = "Updates `a` from 1.2.3 to 1.2.4\nUpdates `b` from 2.9.0 to 3.0.0"
-        self.assertTrue(has_major_bump(body))
+        body = "Updates `a` from 1.2.3 to 1.2.4\r\nUpdates `b` from 2.9.0 to 3.0.0"
+        self.assertTrue(has_major_bump("bump the group", body))
+
+    def test_major_detected_in_single_update_body(self):
+        body = "Bumps [a](https://example.com/a) from 1.0.0 to 2.0.0."
+        self.assertTrue(has_major_bump("bump a", body))
+
+    def test_major_detected_in_summary_table(self):
+        body = "| Package | From | To |\r\n| --- | --- | --- |\r\n| [a](url) | `1.9.0` | `2.0.0` |"
+        self.assertTrue(has_major_bump("bump the group", body))
+
+    def test_ignores_versions_quoted_from_release_notes(self):
+        body = (
+            "Updates `a` from 3.4.0 to 3.5.0\n"
+            "<li>bump p-retry from 8.0.1 to 9.0.0</li>"
+        )
+        self.assertFalse(has_major_bump("bump the group", body))
 
     def test_v_prefixed_versions(self):
-        self.assertTrue(has_major_bump("from v3.1.0 to v4.0.0"))
-        self.assertFalse(has_major_bump("from v3.1.0 to v3.2.0"))
+        self.assertTrue(has_major_bump("from v3.1.0 to v4.0.0", ""))
+        self.assertFalse(has_major_bump("from v3.1.0 to v3.2.0", ""))
 
     def test_no_versions(self):
-        self.assertFalse(has_major_bump("bump the other group with 3 updates"))
+        self.assertFalse(has_major_bump("bump the other group with 3 updates", ""))
 
 
 class BuildDiffTest(unittest.TestCase):

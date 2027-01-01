@@ -128,7 +128,7 @@ class Settler:
     def _concerns(self, pr: dict, number: int) -> list[str]:
         title, body = pr["title"], pr.get("body") or ""
         concerns = []
-        if not self._allow_major and has_major_bump(f"{title}\n{body}"):
+        if not self._allow_major and has_major_bump(title, body):
             concerns.append("Contains a major version bump.")
         if self._reviewer is None:
             log.info("No AI reviewer configured; skipping analysis")
