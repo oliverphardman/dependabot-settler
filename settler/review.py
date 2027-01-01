@@ -11,6 +11,7 @@ MAX_PROMPT_CHARS = 60_000
 LOCKFILE_SUFFIXES = ("pnpm-lock.yaml", "package-lock.json", "yarn.lock", ".terraform.lock.hcl")
 
 _VERSION_BUMP = re.compile(r"from `?v?(\d+)[^\s`]* to `?v?(\d+)")
+_DECLARED_UPDATE = re.compile(r"^(?:Bumps|Updates) .*", re.MULTILINE)
 
 _SYSTEM_PROMPT = (
     "You review Dependabot dependency-update pull requests for a personal project. "
@@ -29,8 +30,9 @@ class Verdict:
     concerns: list[str] = field(default_factory=list)
 
 
-def has_major_bump(text: str) -> bool:
-    return any(old != new for old, new in _VERSION_BUMP.findall(text))
+def has_major_bump(title: str, body: str) -> bool:
+    declared = "\n".join([title, *_DECLARED_UPDATE.findall(body)])
+    return any(old != new for old, new in _VERSION_BUMP.findall(declared))
 
 
 def build_diff(files: list[dict]) -> str:
