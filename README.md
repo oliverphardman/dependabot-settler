@@ -18,6 +18,8 @@ PRs that are behind but conflict-free are merged without a rebase, so their chec
 4. Repo settings: Actions → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests" (otherwise approval is skipped and the merge still happens).
 5. Optional, to merge past branch rules or merge workflow file changes: [create a GitHub App](https://github.com/settings/apps/new?name=dependabot-settler-merger&url=https://github.com/oliverphardman/dependabot-settler&public=false&webhook_active=false&contents=write&pull_requests=write&workflows=write), install it on the repo, and set the `SETTLER_APP_CLIENT_ID` Actions variable and `SETTLER_APP_PRIVATE_KEY` secret. To bypass a ruleset, add the App to its bypass list as "For pull requests only". Merges by the App trigger `push` workflows.
 
+Public repositories block `pull_request_target` by default. Add an Actions policy (Settings → Actions → Policies) for `dependabot-settler.yml` that allows the `pull_request_target`, `schedule` and `workflow_dispatch` events, with `dependabot[bot]` and yourself as actors.
+
 The workflow uses `pull_request_target` and never checks out PR code, so Dependabot PRs get a write token and secrets safely.
 
 ## Tests
