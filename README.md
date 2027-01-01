@@ -14,7 +14,7 @@ PRs that are behind but conflict-free are merged without a rebase, so their chec
 
 1. Copy [examples/dependabot-settler.yml](examples/dependabot-settler.yml) to `.github/workflows/`.
 2. AI review is off by default. `ai-review: "true"` uses GitHub Models (also grant `models: read`); PRs stay open if it is unavailable.
-3. Dependabot ignores `@dependabot rebase` from bot accounts, so add a `DEPENDABOT_REBASE_TOKEN` Actions secret: a fine-grained PAT for that repo with Pull requests: read and write.
+3. Dependabot ignores `@dependabot rebase` from bot accounts, so add a `DEPENDABOT_REBASE_TOKEN` Actions secret that acts as you: either a fine-grained PAT with Pull requests: read and write, or a user access token from a GitHub App with only that permission, installed on the repo, with device flow enabled and "Expire user authorization tokens" off.
 4. Repo settings: Actions → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests" (otherwise approval is skipped and the merge still happens).
 5. Optional, to merge past branch rules or merge workflow file changes: [create a GitHub App](https://github.com/settings/apps/new?name=dependabot-settler-merger&url=https://github.com/oliverphardman/dependabot-settler&public=false&webhook_active=false&contents=write&pull_requests=write&workflows=write), install it on the repo, and set the `SETTLER_APP_CLIENT_ID` Actions variable and `SETTLER_APP_PRIVATE_KEY` secret. To bypass a ruleset, add the App to its bypass list as "For pull requests only". Merges by the App trigger `push` workflows.
 
