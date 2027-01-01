@@ -37,6 +37,14 @@ def has_major_bump(title: str, body: str) -> bool:
     return any(old != new for old, new in bumps)
 
 
+def changes_action(files: list[dict], action: str) -> bool:
+    return any(
+        line.startswith(("+", "-")) and f"{action}@" in line
+        for file in files
+        for line in file.get("patch", "").splitlines()
+    )
+
+
 def build_diff(files: list[dict]) -> str:
     sections = [
         f"--- {file['filename']} ({file['status']})\n{file.get('patch', '')}"

@@ -11,7 +11,7 @@ while (Another PR?) is (yes)
     :Poll check runs and statuses until none pending;
     if (Any failed or timed out?) then (yes)
     else (no)
-      if (Major bump, or enabled AI review\nflags it or is unavailable?) then (yes)
+      if (Settler update, major bump, or enabled AI review\nflags it or is unavailable?) then (yes)
         :Comment concerns once, leave open;
       else (no)
         :Approve (best effort);

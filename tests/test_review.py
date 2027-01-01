@@ -1,7 +1,13 @@
 import json
 import unittest
 
-from settler.review import AiReviewer, build_diff, has_major_bump, parse_verdict
+from settler.review import (
+    AiReviewer,
+    build_diff,
+    changes_action,
+    has_major_bump,
+    parse_verdict,
+)
 
 
 class HasMajorBumpTest(unittest.TestCase):
@@ -52,6 +58,16 @@ class BuildDiffTest(unittest.TestCase):
 
     def test_handles_files_without_patch(self):
         self.assertIn("logo.png", build_diff([{"filename": "logo.png", "status": "added"}]))
+
+
+class ChangesActionTest(unittest.TestCase):
+    def test_detects_changed_reference(self):
+        files = [{"patch": "@@ -1 +1 @@\n-  uses: o/a@1\n+  uses: o/a@2"}]
+        self.assertTrue(changes_action(files, "o/a"))
+
+    def test_ignores_unchanged_context_and_missing_patches(self):
+        files = [{"patch": "   uses: o/a@1\n+  uses: o/b@2"}, {"filename": "logo.png"}]
+        self.assertFalse(changes_action(files, "o/a"))
 
 
 class ParseVerdictTest(unittest.TestCase):
