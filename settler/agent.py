@@ -4,10 +4,11 @@ from enum import Enum
 from typing import Callable, Protocol
 
 from settler.github import Check, CheckState, GitHub, GitHubError
-from settler.review import Verdict, build_diff, has_major_bump
+from settler.review import Verdict, build_diff, changes_action, has_major_bump
 
 DEPENDABOT_LOGIN = "dependabot[bot]"
 REBASE_COMMAND = "@dependabot rebase"
+SETTLER_ACTION = "oliverphardman/dependabot-settler"
 NO_CHECKS_GRACE_SECONDS = 180
 POLL_INTERVAL_SECONDS = 20
 MERGEABLE_ATTEMPTS = 5
@@ -130,11 +131,14 @@ class Settler:
         concerns = []
         if not self._allow_major and has_major_bump(title, body):
             concerns.append("Contains a major version bump.")
+        files = self._github.pull_request_files(number)
+        if changes_action(files, SETTLER_ACTION):
+            concerns.append("Updates the settler itself.")
         if self._reviewer is None:
             log.info("No AI reviewer configured; skipping analysis")
             return concerns
         try:
-            diff = build_diff(self._github.pull_request_files(number))
+            diff = build_diff(files)
             verdict = self._reviewer.review(title, body, diff)
         except (OSError, RuntimeError, ValueError) as error:
             log.warning("AI review unavailable: %s", error)

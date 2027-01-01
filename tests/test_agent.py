@@ -145,6 +145,13 @@ class SettlerTest(unittest.TestCase):
         github = make_github(make_pr(title="bump vite from 7.0.0 to 8.0.0"))
         self.assertEqual(make_settler(github, allow_major=True).settle(3), Outcome.MERGED)
 
+    def test_settler_update_needs_human(self):
+        github = make_github()
+        patch = "-      - uses: oliverphardman/dependabot-settler@aaa\n+      - uses: oliverphardman/dependabot-settler@bbb"
+        github.pull_request_files.return_value = [{"filename": "w.yml", "patch": patch}]
+        self.assertEqual(make_settler(github).settle(1), Outcome.NEEDS_HUMAN)
+        github.merge.assert_not_called()
+
     def test_unsafe_ai_verdict_needs_human(self):
         reviewer = MagicMock()
         reviewer.review.return_value = Verdict(False, "Adds install script", ["postinstall"])
