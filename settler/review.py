@@ -12,6 +12,7 @@ LOCKFILE_SUFFIXES = ("pnpm-lock.yaml", "package-lock.json", "yarn.lock", ".terra
 
 _VERSION_BUMP = re.compile(r"from `?v?(\d+)[^\s`]* to `?v?(\d+)")
 _DECLARED_UPDATE = re.compile(r"^(?:Bumps|Updates) .*", re.MULTILINE)
+_TABLE_BUMP = re.compile(r"^\|.*\| `v?(\d+)[^`]*` \| `v?(\d+)[^`]*` \|", re.MULTILINE)
 
 _SYSTEM_PROMPT = (
     "You review Dependabot dependency-update pull requests for a personal project. "
@@ -32,7 +33,8 @@ class Verdict:
 
 def has_major_bump(title: str, body: str) -> bool:
     declared = "\n".join([title, *_DECLARED_UPDATE.findall(body)])
-    return any(old != new for old, new in _VERSION_BUMP.findall(declared))
+    bumps = _VERSION_BUMP.findall(declared) + _TABLE_BUMP.findall(body)
+    return any(old != new for old, new in bumps)
 
 
 def build_diff(files: list[dict]) -> str:

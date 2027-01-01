@@ -20,6 +20,10 @@ class HasMajorBumpTest(unittest.TestCase):
         body = "Bumps [a](https://example.com/a) from 1.0.0 to 2.0.0."
         self.assertTrue(has_major_bump("bump a", body))
 
+    def test_major_detected_in_summary_table(self):
+        body = "| Package | From | To |\r\n| --- | --- | --- |\r\n| [a](url) | `1.9.0` | `2.0.0` |"
+        self.assertTrue(has_major_bump("bump the group", body))
+
     def test_ignores_versions_quoted_from_release_notes(self):
         body = (
             "Updates `a` from 3.4.0 to 3.5.0\n"
