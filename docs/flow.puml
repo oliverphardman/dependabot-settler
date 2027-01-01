@@ -1,0 +1,28 @@
+@startuml
+start
+:Dependabot PR event, daily schedule or manual dispatch;
+:List open Dependabot PRs;
+while (Another PR?) is (yes)
+  :Fetch PR, waiting for GitHub to compute mergeability;
+  if (Mergeability known?) then (no)
+  elseif (Conflicts?) then (yes)
+    :Comment "@dependabot rebase" once per head commit;
+  else (no)
+    :Poll check runs and statuses until none pending;
+    if (Any failed or timed out?) then (yes)
+    else (no)
+      if (Major bump, or enabled AI review\nflags it or is unavailable?) then (yes)
+        :Comment concerns once, leave open;
+      else (no)
+        :Approve (best effort);
+        :Squash merge pinned to head SHA,\nas the GitHub App when configured;
+        if (Merge refused?) then (yes)
+          :Comment reason once, leave open;
+        endif
+      endif
+    endif
+  endif
+  note right: An API error skips to the next PR and fails the job
+endwhile (no)
+stop
+@enduml

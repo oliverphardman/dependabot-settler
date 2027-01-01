@@ -1,0 +1,44 @@
+name: Dependabot settler
+description: Settles every open Dependabot pull request in the repository.
+inputs:
+  github-token:
+    description: Token with contents and pull-requests write access.
+    required: true
+  rebase-token:
+    description: Personal access token used to post "@dependabot rebase"; Dependabot ignores bot accounts. Falls back to github-token.
+    required: false
+  app-client-id:
+    description: Client ID of a GitHub App to merge as, so it can bypass branch rules and merge workflow changes. Falls back to github-token.
+    required: false
+  app-private-key:
+    description: Private key of that GitHub App.
+    required: false
+  ai-review:
+    description: Review the diff with GitHub Models (needs models read permission). PRs stay open if the review is unavailable.
+    required: false
+    default: "false"
+  allow-major:
+    description: Also auto-merge major version bumps.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - id: app-token
+      if: inputs.app-client-id != ''
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: write
+        permission-pull-requests: write
+        permission-workflows: write
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        REBASE_TOKEN: ${{ inputs.rebase-token }}
+        MERGE_TOKEN: ${{ steps.app-token.outputs.token }}
+        AI_REVIEW: ${{ inputs.ai-review }}
+        ALLOW_MAJOR: ${{ inputs.allow-major }}
+      run: python3 -m settler
