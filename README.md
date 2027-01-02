@@ -1,8 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
 # dependabot-settler
-
-Created in [T3 Code](https://t3.codes).
 
 A GitHub Action that settles Dependabot PRs for you. Each run sweeps every open one: asks for a rebase on conflicts, waits for checks, then approves and squash-merges. It runs on new PRs, daily and on demand. See [docs/flow.puml](docs/flow.puml).
 
